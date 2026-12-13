@@ -1,0 +1,38 @@
+
+# ----------------------------------------------------------------------
+# 1. CONFIGURACIÓN DE CACHÉ (Para solucionar tu problema de updates)
+# ----------------------------------------------------------------------
+<IfModule mod_headers.c>
+    # A. NO CACHEAR EL INDEX.HTML
+    # Esto obliga al navegador a descargar siempre el HTML fresco.
+    # Así sabrá si hay nuevos archivos JS/CSS que descargar.
+    <FilesMatch "\.(html|htm)$">
+        FileETag None
+        Header unset ETag
+        Header set Cache-Control "max-age=0, no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+        Header set Expires "Wed, 11 Jan 1984 05:00:00 GMT"
+    </FilesMatch>
+
+    # B. CACHEAR ASSETS (JS, CSS, IMÁGENES)
+    # Como Rsbuild genera nombres únicos (ej: index.a8b9.js), es seguro
+    # y recomendado cachearlos por mucho tiempo para mejorar la velocidad.
+    <FilesMatch "\.(ico|pdf|flv|jpg|jpeg|png|gif|js|css|swf)$">
+        Header set Cache-Control "max-age=31536000, public"
+    </FilesMatch>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# 2. CONFIGURACIÓN DE RUTAS (Persistencia al recargar)
+# ----------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Si el archivo o carpeta solicitada NO existe físicamente...
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  
+  # ...redirigir internamente al index.html
+  RewriteRule ^ index.html [L]
+</IfModule>
